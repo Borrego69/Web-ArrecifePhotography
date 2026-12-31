@@ -470,3 +470,14 @@ body{border-top:0}
 .js .ab-open img{transition-duration:3s}
 .js .seen img,.js .card .frame.seen img,.js .ab-open.seen img,.js .ab-dark.seen .ab-dimg img{transform:none}
 }
+
+/* ---- 360 tour samples ---- */
+.tours{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;scroll-margin-top:112px}
+.tour{display:block;position:relative;overflow:hidden;background:var(--black);text-decoration:none;color:#fff}
+.tour img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.tour-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--black)}
+.tour-name{font-size:.95rem;line-height:1.4}
+.tour:hover .btn{background:var(--red-dark);border-color:var(--red-dark)}
+.tour-live{grid-column:1/-1;order:-1;background:var(--black)}
+.tour-live iframe{display:block;width:100%;height:min(74vh,640px);border:0}
+@media (max-width:760px){.tours{grid-template-columns:1fr}.tour-live{order:0}.tour-live iframe{height:70vh}}

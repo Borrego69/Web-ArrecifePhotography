@@ -130,6 +130,22 @@
       window.addEventListener("resize", put); put();
     }
 
+    /* ---- 360 tours: nothing loads from Kuula until someone opens one ---- */
+    doc.querySelectorAll("a.tour").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        var box = doc.createElement("div"), f = doc.createElement("iframe");
+        box.className = "tour-live"; f.title = a.getAttribute("data-title");
+        f.allow = "xr-spatial-tracking; gyroscope; accelerometer; fullscreen"; f.allowFullscreen = true;
+        f.src = a.href;
+        box.appendChild(f); a.parentNode.replaceChild(box, a);
+        f.focus({ preventScroll: true });
+        var top = box.getBoundingClientRect().top;
+        if (top < 100 || top > window.innerHeight * 0.4) window.scrollTo(0, window.scrollY + top - 120);
+      });
+    });
+
     /* ---- phone menu ---- */
     var t = doc.querySelector(".menu-toggle"), nav = doc.getElementById("site-nav");
     if (t && nav) {
