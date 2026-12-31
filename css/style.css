@@ -376,3 +376,97 @@ form.sending .btn{opacity:.6;cursor:progress}
 .links{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 28px}
 .links a{display:inline-block;padding:10px 0;font-weight:600}
 .second{border-top:1px solid var(--rule);margin-top:44px;padding-top:36px}
+
+/* ---- design changes approved December 30, 2026: random grid, photos that settle on hover, sticky menu with a fade ---- */
+html{scroll-padding-top:112px}
+body{border-top:0}
+.site-header{position:sticky;top:0;z-index:8;border-top:3px solid var(--red);border-bottom:0}
+.site-header::after{content:"";position:absolute;left:0;right:0;top:100%;height:34px;background:linear-gradient(#fff,rgba(255,255,255,.72) 35%,rgba(255,255,255,0));pointer-events:none;opacity:0;transition:opacity .25s}
+.scrolled .site-header::after{opacity:1}
+.bar{min-height:78px}
+@media (max-width:1140px){.bar{min-height:0;padding-top:10px;padding-bottom:10px}html{scroll-padding-top:96px}.site-nav.open{max-height:calc(100dvh - 90px);overflow:auto}}
+@media (max-height:480px){.site-header{position:relative}.site-header::after{display:none}html{scroll-padding-top:0}}
+.gallery.wall{display:block;position:relative}
+.gallery.wall .tile{position:absolute}
+.tile,.card .frame{overflow:hidden}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+.tile img,.card .frame img{transform:scale(1.07);transition:transform .8s cubic-bezier(.22,.61,.36,1)}
+.tile:hover img,.tile:focus-visible img,.card:hover .frame img,.card:focus-visible .frame img{transform:none}
+}
+
+/* ---- About page approved December 31, 2026: photos of Hernán at work ---- */
+.ab img{display:block}
+.ab button.ab-ph{padding:0;border:0;background:none;cursor:pointer}
+.ab h2{font-size:clamp(1.7rem,2.6vw,2.1rem)}
+.ab-sec{padding-top:clamp(56px,8vw,104px)}
+.ab-two{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(28px,5vw,72px)}
+.ab-two>*{min-width:0}
+.ab-mid{align-items:center}
+.ab .prose{max-width:62ch}
+.ab-lede p{font-size:clamp(1.2rem,1.7vw,1.5rem);line-height:1.55;margin:0}
+.ab-text{display:grid;grid-template-columns:1fr 1.6fr;gap:clamp(20px,5vw,72px)}
+.ab-open{position:relative;height:min(78vh,720px);overflow:hidden;background:var(--black)}
+.ab-open img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.ab-open::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.66),rgba(0,0,0,0) 48%)}
+.ab-open .wrap{position:relative;z-index:1;padding-top:44px}
+.ab-open h1{color:#fff;font-size:clamp(2.6rem,7vw,5.6rem);margin:0}
+.ab-shot{overflow:hidden;width:100%;max-width:460px;justify-self:end}
+.ab-shot img{width:100%;height:auto}
+.ab-pile{position:relative;aspect-ratio:1.12;align-self:start;width:100%}
+.ab-pile .ab-ph{position:absolute;box-shadow:0 0 0 6px #fff;z-index:1;overflow:hidden}
+.ab-pile img{width:100%;height:100%;object-fit:cover}
+.ab-pile .a{left:0;top:0;width:46%;aspect-ratio:3/4}
+.ab-pile .b{right:0;top:9%;width:58%;aspect-ratio:4/3;z-index:2}
+.ab-pile .c{left:20%;bottom:0;width:62%;aspect-ratio:4/3}
+.ab-pile .on{z-index:3}
+.ab-drift{overflow:hidden;background:var(--black)}
+.ab-run{display:flex;width:max-content}
+.ab-run ul{display:flex;list-style:none;margin:0;padding:0}
+.ab-run img{height:230px;width:auto;max-width:none;filter:grayscale(1)}
+.ab-run li:hover img{filter:none}
+.ab-pause{margin-top:18px}
+.ab-dark{position:relative;background:#07060a;color:#fff;overflow:hidden;min-height:600px;display:flex;align-items:center;margin-top:clamp(56px,8vw,104px)}
+.ab-dimg{position:absolute;left:0;top:0;height:100%;width:68%;overflow:hidden;-webkit-mask:linear-gradient(90deg,#000 62%,transparent);mask:linear-gradient(90deg,#000 62%,transparent)}
+.ab-dimg img{width:100%;height:100%;object-fit:cover;object-position:46% 30%}
+.ab-dark .wrap{position:relative;width:100%}
+.ab-dark .txt{margin-left:auto;width:36%}
+.ab-lens{position:relative;cursor:none;touch-action:pan-y}
+.ab-lens img{width:100%;height:auto}
+.ab-glass{display:none;position:absolute;width:210px;height:210px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--red),0 8px 30px rgba(0,0,0,.35);pointer-events:none;transform:translate(-50%,-50%);background-repeat:no-repeat}
+.js .ab-glass{display:block}
+.ab .gallery{margin-bottom:56px}
+.ab .tile{cursor:default}
+.ab a.tile{cursor:pointer}
+.ab .tile img{width:100%;height:100%}
+@media (max-width:760px){
+.ab-two{grid-template-columns:1fr}
+.ab-text{grid-template-columns:1fr;gap:0}
+.ab-shot{max-width:none;justify-self:stretch}
+.ab-open{height:64vh}
+.ab-run img{height:150px}
+.ab-dark{display:block;min-height:0}
+.ab-dimg{position:static;width:100%;height:auto;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+.ab-dimg img{height:auto}
+.ab-dark .txt{width:auto;padding:0 0 40px}
+.ab-glass{width:150px;height:150px}
+}
+/* motion: off when the visitor asks for less movement */
+@media (prefers-reduced-motion:reduce){.ab-drift{overflow-x:auto}.ab-run ul+ul{display:none}}
+@media (prefers-reduced-motion:no-preference){
+.js .ab-open img,.js .ab-dimg img{transform:scale(1.07);transition:transform 3s cubic-bezier(.22,.61,.36,1)}
+.js .ab-open.seen img,.js .ab-dark.seen .ab-dimg img{transform:none}
+.ab-run{animation:ab-drift 90s linear infinite}
+.ab-drift:hover .ab-run,.ab-drift.stop .ab-run{animation-play-state:paused}
+.ab-run img{transition:filter .5s}
+}
+@keyframes ab-drift{to{transform:translateX(-50%)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+.ab-shot img{transform:scale(1.07);transition:transform .8s cubic-bezier(.22,.61,.36,1)}
+.ab-shot:hover img,.ab .tile.still img{transform:none}
+}
+/* phones and tablets have no cursor: each photo settles once, when it is on screen and loaded */
+@media (hover:none) and (prefers-reduced-motion:no-preference){
+.js .tile img,.js .card .frame img,.js .ab-shot img,.js .ab-pile img,.js .ab-open img,.js .ab-dimg img{transform:scale(1.18);transition:transform 1.8s cubic-bezier(.45,.05,.3,1)}
+.js .ab-open img{transition-duration:3s}
+.js .seen img,.js .card .frame.seen img,.js .ab-open.seen img,.js .ab-dark.seen .ab-dimg img{transform:none}
+}

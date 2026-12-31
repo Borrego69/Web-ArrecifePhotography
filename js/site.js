@@ -56,6 +56,80 @@
     });
     paint();
 
+    /* ---- soft fade under the sticky menu once the page has scrolled ---- */
+    var fade = function () { root.classList.toggle("scrolled", window.scrollY > 8); };
+    window.addEventListener("scroll", fade, { passive: true }); fade();
+
+    /* ---- random grid: columns of different widths that end on the same line, no cropping ---- */
+    doc.querySelectorAll(".gallery[data-wide]").forEach(function (g) {
+      var t = [].slice.call(g.querySelectorAll(".tile")), last = 0;
+      var draw = function () {
+        var W = g.clientWidth; if (!W || W === last) return; last = W;
+        var phone = W < 660, col = g.getAttribute(phone ? "data-phone" : "data-wide").split("").map(Number), gap = phone ? 8 : 16;
+        var k = Math.max.apply(0, col) + 1, S = [], n = [], c, r = t.map(function (e) { return parseFloat(e.style.getPropertyValue("--r")); });
+        for (c = 0; c < k; c++) { S[c] = 0; n[c] = 0; }
+        col.forEach(function (c, i) { S[c] += 1 / r[i]; n[c]++; });
+        var a = 0, b = 0; for (c = 0; c < k; c++) { a += 1 / S[c]; b += (n[c] - 1) * gap / S[c]; }
+        var H = (W - (k - 1) * gap + b) / a, w = S.map(function (s, c) { return (H - (n[c] - 1) * gap) / s; }), x = [0], y = S.map(function () { return 0; });
+        for (c = 1; c < k; c++) x[c] = x[c - 1] + w[c - 1] + gap;
+        t.forEach(function (e, i) { var c = col[i], h = w[c] / r[i];
+          e.style.left = x[c] + "px"; e.style.top = y[c] + "px"; e.style.width = w[c] + "px"; e.style.height = h + "px"; y[c] += h + gap; });
+        g.classList.add("wall"); g.style.height = H + "px";
+      };
+      draw(); if (window.ResizeObserver) new ResizeObserver(draw).observe(g); else window.addEventListener("resize", draw);
+    });
+
+    /* ---- photos that settle once: the About opening and dark band, and every photo on screens without a cursor ---- */
+    var calm = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+    var settle = [].slice.call(doc.querySelectorAll(".ab-open,.ab-dark,.tile,.card .frame,.ab-shot,.ab-pile .ab-ph"));
+    var seen = function (el) {   // wait for the photo to load, or the movement would be missed
+      var im = el.querySelector("img"), go = function () { window.requestAnimationFrame(function () { el.classList.add("seen"); }); };
+      if (!im || im.complete) go(); else { im.addEventListener("load", go); im.addEventListener("error", go); }
+    };
+    if (window.IntersectionObserver && !calm) {
+      var eye = new IntersectionObserver(function (list) {
+        list.forEach(function (e) { if (e.isIntersecting) { eye.unobserve(e.target); seen(e.target); } });
+      }, { threshold: 0.3, rootMargin: "0px 0px -12% 0px" });
+      settle.forEach(function (el) { eye.observe(el); });
+    } else settle.forEach(function (el) { el.classList.add("seen"); });
+
+    /* ---- About: overlapping photos, the one you point at or tap comes forward ---- */
+    var pile = [].slice.call(doc.querySelectorAll(".ab-pile .ab-ph"));
+    pile.forEach(function (b) {
+      ["mouseenter", "focus", "click"].forEach(function (n) {
+        b.addEventListener(n, function () { pile.forEach(function (x) { x.classList.toggle("on", x === b); }); });
+      });
+    });
+    /* ---- About: pause button for the moving strip ---- */
+    var pause = doc.querySelector(".ab-pause");
+    if (pause) {
+      pause.hidden = calm;
+      pause.addEventListener("click", function () {
+        pause.textContent = pause.getAttribute(doc.querySelector(".ab-drift").classList.toggle("stop") ? "data-play" : "data-pause");
+      });
+    }
+    /* ---- About: the lens follows the cursor, a finger or the arrow keys ---- */
+    var lens = doc.querySelector(".ab-lens");
+    if (lens) {
+      var glass = lens.querySelector(".ab-glass"), pic = lens.querySelector("img"), lx = 0.62, ly = 0.45, Z = 2.6;
+      var put = function () {
+        lx = Math.min(1, Math.max(0, lx)); ly = Math.min(1, Math.max(0, ly));
+        var w = pic.clientWidth, h = pic.clientHeight, r = (glass.offsetWidth - 6) / 2;
+        glass.style.left = lx * w + "px"; glass.style.top = ly * h + "px";
+        glass.style.backgroundSize = w * Z + "px " + h * Z + "px";
+        glass.style.backgroundPosition = (r - lx * w * Z) + "px " + (r - ly * h * Z) + "px";
+      };
+      var at = function (e) { var b = pic.getBoundingClientRect(); lx = (e.clientX - b.left) / b.width; ly = (e.clientY - b.top) / b.height; put(); };
+      var fill = function () { glass.style.backgroundImage = "url('" + lens.getAttribute("data-full") + "')"; put(); };
+      if (pic.complete) fill(); else pic.addEventListener("load", fill);
+      lens.addEventListener("pointermove", at); lens.addEventListener("pointerdown", at);
+      lens.addEventListener("keydown", function (e) {
+        var k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if (k) { e.preventDefault(); lx += k[0] * 0.04; ly += k[1] * 0.05; put(); }
+      });
+      window.addEventListener("resize", put); put();
+    }
+
     /* ---- phone menu ---- */
     var t = doc.querySelector(".menu-toggle"), nav = doc.getElementById("site-nav");
     if (t && nav) {
